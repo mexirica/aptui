@@ -275,7 +275,7 @@ func ListAutoremovable() ([]string, error) {
 
 func ListInstalled() ([]model.Package, error) {
 	cmd := exec.Command("dpkg-query", "-W",
-		"-f=${Package}\t${Version}\t${Installed-Size}\t${binary:Summary}\t${Section}\t${Architecture}\n")
+		"-f=${Package}\t${Version}\t${Installed-Size}\t${binary:Summary}\t${Section}\t${Architecture}\t${db:Status-Status}\n")
 	var out bytes.Buffer
 	var stderr bytes.Buffer
 	cmd.Stdout = &out
