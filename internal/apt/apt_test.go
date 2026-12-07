@@ -1737,3 +1737,25 @@ func TestParsePackageFileWithLargeLineDoesNotHang(t *testing.T) {
 		t.Fatal("parsePackageFile hung processing large line")
 	}
 }
+
+func TestParseDpkgOutputFiltersNonInstalledStatus(t *testing.T) {
+	input := strings.Join([]string{
+		"vim\t2:9.1.0-1\t9876\tVi IMproved\teditors\tamd64\tinstalled",
+		"openjdk-11-jre-headless\t11.0.22\t0\tOpenJDK Java runtime\tjava\tamd64\tconfig-files",
+		"stale-pkg\t1.0.0\t0\tRemoved pkg\tutils\tamd64\tnot-installed",
+		"broken-pkg\t2.0.0\t128\tHalf installed\tutils\tamd64\thalf-installed",
+		"unpacked-pkg\t3.0.0\t256\tUnpacked only\tutils\tamd64\tunpacked",
+		"curl\t8.5.0-2\t456\tcommand line tool\tweb\tamd64\tinstalled",
+	}, "\n")
+
+	pkgs := parseDpkgOutput(input, true)
+	if len(pkgs) != 2 {
+		t.Fatalf("expected 2 installed packages, got %d: %+v", len(pkgs), pkgs)
+	}
+	if pkgs[0].Name != "vim" || pkgs[1].Name != "curl" {
+		t.Fatalf("expected [vim curl], got [%s %s]", pkgs[0].Name, pkgs[1].Name)
+	}
+	if pkgs[0].Architecture != "amd64" {
+		t.Errorf("expected architecture 'amd64' without trailing status, got %q", pkgs[0].Architecture)
+	}
+}
