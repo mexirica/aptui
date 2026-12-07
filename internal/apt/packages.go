@@ -34,9 +34,15 @@ func parseDpkgOutput(output string, installed bool) []model.Package {
 		if strings.HasPrefix(line, " ") || strings.HasPrefix(line, "\t") {
 			continue
 		}
-		parts := strings.SplitN(line, "\t", 6)
+		parts := strings.SplitN(line, "\t", 7)
 		if len(parts) < 2 {
 			continue
+		}
+		if installed && len(parts) >= 7 {
+			status := strings.TrimSpace(parts[6])
+			if status != "" && status != "installed" {
+				continue
+			}
 		}
 		pkg := model.Package{
 			Installed: installed,
